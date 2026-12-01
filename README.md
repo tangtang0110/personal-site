@@ -5,9 +5,11 @@ A personal homepage: light, soft cards, hand-written HTML and CSS. No build step
 ## Structure
 
 ```
-index.html    the page
-styles.css    all styles
-server.js     zero-dependency static server (listens on $PORT)
+index.html     the page
+styles.css     all styles
+server.js      zero-dependency static server (listens on $PORT)
+build_fn.py    bundles the page into fn/worker.js for Edge Functions
+fn/worker.js   generated; do not edit by hand
 ```
 
 ## Run locally
@@ -35,8 +37,23 @@ The numbers in the hero (`5+`, `20+`) and the copy in About / Skills are placeho
 
 ## Deploy
 
-Hosted on Altare App Hosting from this repository. Every push to the deploy branch builds and goes live.
+Two supported paths on Altare. App Hosting is the primary one; Edge Functions is
+the fallback that needs no GitHub connection.
+
+### App Hosting (from GitHub)
+
+Every push to the deploy branch builds and goes live.
 
 - Runtime: Node.js
 - Build: none
 - Start: `node server.js` (reads `$PORT`, binds `0.0.0.0`)
+
+### Edge Function (no GitHub needed)
+
+Edge Functions only upload `.js/.ts/.mjs/.json/.wasm/.txt/.html`, so the
+stylesheet is inlined before the page is embedded in the worker:
+
+```bash
+python build_fn.py
+altr functions create personal-site --dir fn --main worker.js
+```
