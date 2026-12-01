@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Name — 个人主页</title>
+<meta name="description" content="Your Name 的个人主页：关于我、技能、作品与联系方式。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌿</text></svg>">
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+</div>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <span class="brand-dot"></span>
+      <span>Your Name</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#about">关于</a>
+      <a href="#skills">技能</a>
+      <a href="#work">作品</a>
+      <a href="#contact">联系</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero wrap">
+    <div class="card hero-card">
+      <div class="hero-main">
+        <p class="eyebrow">
+          <span class="pulse"></span>
+          Hello, 我是
+        </p>
+        <h1>Your&nbsp;Name</h1>
+        <p class="lede">
+          一名<strong>前端工程师</strong>与产品设计爱好者，喜欢把复杂的问题变简单，
+          用干净、克制、有呼吸感的界面，把想法做成能用、好用的东西。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#work">看看作品</a>
+          <a class="btn btn-ghost" href="#contact">联系我</a>
+        </div>
+        <ul class="hero-meta">
+          <li><span>📍</span> 中国 · 上海</li>
+          <li><span>💼</span> 目前开放机会</li>
+          <li><span>☕</span> 咖啡驱动开发</li>
+        </ul>
+      </div>
+
+      <aside class="hero-side">
+        <div class="avatar" role="img" aria-label="头像占位">
+          <span>YN</span>
+        </div>
+        <div class="stat-grid">
+          <div class="stat">
+            <strong>5+</strong>
+            <span>年经验</span>
+          </div>
+          <div class="stat">
+            <strong>20+</strong>
+            <span>交付项目</span>
+          </div>
+          <div class="stat">
+            <strong>∞</strong>
+            <span>好奇心</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="wrap section" id="about">
+    <div class="section-head">
+      <h2>关于我</h2>
+      <p>一点背景，一点偏好</p>
+    </div>
+
+    <div class="grid-3">
+      <article class="card tile">
+        <div class="tile-icon">🧭</div>
+        <h3>我在做什么</h3>
+        <p>
+          目前专注于 Web 应用与设计系统的搭建，从需求梳理、交互原型到前端实现，
+          习惯一个人把产品从 0 推到上线。
+        </p>
+      </article>
+
+      <article class="card tile">
+        <div class="tile-icon">🎯</div>
+        <h3>我怎么工作</h3>
+        <p>
+          相信“少即是多”：先想清楚要解决的问题，再动手写代码。
+          偏爱小步迭代、清晰命名和可读性优先的实现方式。
+        </p>
+      </article>
+
+      <article class="card tile">
+        <div class="tile-icon">🌱</div>
+        <h3>我在学什么</h3>
+        <p>
+          最近在折腾性能优化、动效细节和一点可访问性。
+          业余时间会写技术笔记，也拍照和跑步。
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section class="wrap section" id="skills">
+    <div class="section-head">
+      <h2>技能</h2>
+      <p>我常用的一些工具与技术</p>
+    </div>
+
+    <div class="grid-2">
+      <article class="card panel">
+        <h3 class="panel-title">前端</h3>
+        <ul class="chips">
+          <li>HTML / CSS</li>
+          <li>JavaScript</li>
+          <li>TypeScript</li>
+          <li>React</li>
+          <li>Vue</li>
+          <li>Tailwind CSS</li>
+        </ul>
+      </article>
+
+      <article class="card panel">
+        <h3 class="panel-title">工程与设计</h3>
+        <ul class="chips">
+          <li>Node.js</li>
+          <li>Vite</li>
+          <li>Git</li>
+          <li>Figma</li>
+          <li>性能优化</li>
+          <li>可访问性</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- Work -->
+  <section class="wrap section" id="work">
+    <div class="section-head">
+      <h2>作品</h2>
+      <p>一些可以聊的项目（占位内容，请替换）</p>
+    </div>
+
+    <div class="grid-3">
+      <article class="card work">
+        <div class="work-shot shot-a" aria-hidden="true">
+          <span>01</span>
+        </div>
+        <div class="work-body">
+          <div class="work-tags"><span>React</span><span>Design System</span></div>
+          <h3>项目一号</h3>
+          <p>一句话说明这个项目解决了什么问题、你的角色，以及最终产生的效果。</p>
+          <a class="link-arrow" href="#" aria-label="查看项目一号">查看详情 <span>→</span></a>
+        </div>
+      </article>
+
+      <article class="card work">
+        <div class="work-shot shot-b" aria-hidden="true">
+          <span>02</span>
+        </div>
+        <div class="work-body">
+          <div class="work-tags"><span>Node.js</span><span>API</span></div>
+          <h3>项目二号</h3>
+          <p>一句话说明这个项目解决了什么问题、你的角色，以及最终产生的效果。</p>
+          <a class="link-arrow" href="#" aria-label="查看项目二号">查看详情 <span>→</span></a>
+        </div>
+      </article>
+
+      <article class="card work">
+        <div class="work-shot shot-c" aria-hidden="true">
+          <span>03</span>
+        </div>
+        <div class="work-body">
+          <div class="work-tags"><span>Figma</span><span>Web</span></div>
+          <h3>项目三号</h3>
+          <p>一句话说明这个项目解决了什么问题、你的角色，以及最终产生的效果。</p>
+          <a class="link-arrow" href="#" aria-label="查看项目三号">查看详情 <span>→</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="wrap section" id="contact">
+    <div class="card contact-card">
+      <div class="contact-left">
+        <h2>让我们一起做点东西</h2>
+        <p>有合作想法、项目需求，或者只是想打个招呼，都欢迎随时联系。</p>
+      </div>
+      <div class="contact-right">
+        <a class="contact-row" href="mailto:you@example.com">
+          <span class="contact-label">邮箱</span>
+          <span class="contact-value">you@example.com</span>
+        </a>
+        <a class="contact-row" href="https://github.com/yourname" target="_blank" rel="noopener">
+          <span class="contact-label">GitHub</span>
+          <span class="contact-value">@yourname</span>
+        </a>
+        <a class="contact-row" href="https://x.com/yourname" target="_blank" rel="noopener">
+          <span class="contact-label">X / Twitter</span>
+          <span class="contact-value">@yourname</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer wrap">
+  <p>© <span id="year">2026</span> Your Name · 用 HTML 与 CSS 手工搭建</p>
+</footer>
+
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
