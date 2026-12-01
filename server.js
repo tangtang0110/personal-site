@@ -1,9 +1,8 @@
 // Zero-dependency static server. Altare (and any Node host) runs `node server.js`
 // and routes traffic to whatever listens on $PORT.
 import { createServer } from "node:http";
-import { readFile } from "node:fs/promises";
-import { extname, join, normalize, sep } from "node:path";
-import { dirname } from "node:path";
+import { readFile, stat } from "node:fs/promises";
+import { extname, join, normalize, sep, dirname, isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = dirname(fileURLToPath(import.meta.url));
@@ -35,86 +34,115 @@ const CACHE = {
   ".woff2": "public, max-age=31536000, immutable",
 };
 
-// Resolve a URL path inside the project root, refusing traversal.
-function resolve(urlPath) {
+// Map a URL path to a file inside the project root, refusing traversal.
+// Returns null when the path is malformed or escapes the root.
+function toFilePath(pathname) {
   let decoded;
   try {
-    decoded = decodeURIComponent(urlPath.split("?")[0]);
+    decoded = decodeURIComponent(pathname);
   } catch {
     return null;
   }
   if (decoded.includes("\0")) return null;
 
+  const trailingSlash = decoded.endsWith("/");
+  // Normalise first, then verify: checking for ".." before normalisation misses
+  // inputs like "/../etc/passwd", where the segments are resolved away.
   const rel = normalize(decoded).replace(/^([/\\])+/, "");
-  if (rel.startsWith("..") || rel.split(sep).includes("..")) return null;
 
-  const target = rel === "" || rel.endsWith(sep) ? join(rel, "index.html") : rel;
-  return join(root, target);
+  if (rel === "." || rel === sep || rel === "") {
+    return join(root, "index.html");
+  }
+  if (rel === ".." || rel.startsWith(`..${sep}`) || isAbsolute(rel)) {
+    return null;
+  }
+
+  const target = join(root, rel);
+  // Belt-and-braces: the resolved path must still sit inside the root.
+  if (target !== root && !target.startsWith(root + sep)) return null;
+
+  return trailingSlash ? join(target, "index.html") : target;
 }
 
-async function send(res, filePath, status = 200) {
-  const body = await readFile(filePath);
+function headersFor(filePath, status) {
   const ext = extname(filePath).toLowerCase();
-  const immutable = ext === ".woff2";
-
-  res.writeHead(status, {
+  const base = {
     "content-type": TYPES[ext] ?? "application/octet-stream",
-    "content-length": body.length,
-    "cache-control": immutable
-      ? CACHE[ext]
-      : status === 404
-        ? "no-store"
-        : (CACHE[ext] ?? "public, max-age=300"),
     "x-content-type-options": "nosniff",
     "referrer-policy": "strict-origin-when-cross-origin",
-  });
+  };
 
-  if (res.req.method === "HEAD") {
-    res.end();
-  } else {
-    res.end(body);
+  if (status !== 200) {
+    return { ...base, "cache-control": "no-store" };
+  }
+  return { ...base, "cache-control": CACHE[ext] ?? "public, max-age=300" };
+}
+
+async function respondWithFile(req, res, filePath, status = 200) {
+  const body = await readFile(filePath);
+  const headers = headersFor(filePath, status);
+  headers["content-length"] = String(body.length);
+
+  res.writeHead(status, headers);
+  res.end(req.method === "HEAD" ? undefined : body);
+}
+
+// Send index.html as the 404 body so unknown routes still land on the site.
+async function notFound(req, res) {
+  try {
+    await respondWithFile(req, res, join(root, "index.html"), 404);
+  } catch {
+    res.writeHead(404, {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "no-store",
+    });
+    res.end("Not Found");
   }
 }
 
 const server = createServer(async (req, res) => {
-  if (req.method !== "GET" && req.method !== "HEAD") {
-    res.writeHead(405, {
-      allow: "GET, HEAD",
-      "content-type": "text/plain; charset=utf-8",
-    });
-    res.end("Method Not Allowed");
-    return;
-  }
-
-  const pathname = new URL(req.url, "http://localhost").pathname;
-
-  if (pathname === "/health") {
-    res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
-    res.end("ok");
-    return;
-  }
-
-  const filePath = resolve(pathname);
-  if (!filePath) {
-    res.writeHead(400, { "content-type": "text/plain; charset=utf-8" });
-    res.end("Bad Request");
-    return;
-  }
-
   try {
-    await send(res, filePath);
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405, {
+        allow: "GET, HEAD",
+        "content-type": "text/plain; charset=utf-8",
+      });
+      res.end("Method Not Allowed");
+      return;
+    }
+
+    const { pathname } = new URL(req.url, "http://localhost");
+
+    if (pathname === "/health") {
+      res.writeHead(200, { "content-type": "text/plain; charset=utf-8" });
+      res.end("ok");
+      return;
+    }
+
+    const filePath = toFilePath(pathname);
+    if (!filePath) {
+      res.writeHead(400, { "content-type": "text/plain; charset=utf-8" });
+      res.end("Bad Request");
+      return;
+    }
+
+    // Serve regular files only; directories fall through to the 404 page.
+    const info = await stat(filePath).catch(() => null);
+    if (!info || !info.isFile()) {
+      await notFound(req, res);
+      return;
+    }
+
+    await respondWithFile(req, res, filePath);
   } catch (err) {
     if (err.code === "ENOENT" || err.code === "EISDIR") {
-      try {
-        await send(res, join(root, "index.html"), 404);
-      } catch {
-        res.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
-        res.end("Not Found");
-      }
+      await notFound(req, res);
       return;
     }
     console.error(err);
-    res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
+    if (!res.headersSent) {
+      res.writeHead(500, { "content-type": "text/plain; charset=utf-8" });
+    }
     res.end("Internal Server Error");
   }
 });
